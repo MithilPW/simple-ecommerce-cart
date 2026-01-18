@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: 3, name: "Product 3", price: 9.99 },
   ];
 
-  const cart = [];
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
 
   const productList = document.getElementById("product-list");
   const cartItems = document.getElementById("cart-items");
@@ -19,7 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
     productDiv.classList.add("product");
     productDiv.innerHTML = `
         <span>${product.name} - $${product.price.toFixed(2)}</span>
-        <button data-id="${product.id}"> Add to card </button>
+        <button data-id="${product.id}" data-action="add">Add to cart</button>
+        <button data-id="${product.id}" data-action="remove">Remove cart</button>
          `;
     productList.appendChild(productDiv);
   });
@@ -27,13 +28,30 @@ document.addEventListener("DOMContentLoaded", () => {
   productList.addEventListener("click", (e) => {
     if (e.target.tagName === "BUTTON") {
       const productId = parseInt(e.target.getAttribute("data-id"));
+      const action = e.target.dataset.action;
       const product = products.find((p) => p.id === productId);
-      addToCart(product);
+      if (action === "add") {
+        addToCart(product);
+      } else if (action === "remove") {
+        removeCart(product);
+      }
     }
   });
+  function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
 
   function addToCart(product) {
     cart.push(product);
+    saveCart();
+    renderCart();
+  }
+  function removeCart(product) {
+    const index = cart.findIndex((item) => item.id === product.id);
+    if (index !== -1) {
+      cart.splice(index, 1);
+      saveCart();
+    }
     renderCart();
   }
 
@@ -54,15 +72,16 @@ document.addEventListener("DOMContentLoaded", () => {
         totalPriceDisplay.textContent = `${totalPrice.toFixed(2)}`;
       });
     } else {
-        emptyCartMessage.classList.remove("hidden");
-        totalPriceDisplay.textContent = `$0.00`;
-
+      emptyCartMessage.classList.remove("hidden");
+      totalPriceDisplay.textContent = `$0.00`;
     }
   }
 
   checkOutBtn.addEventListener("click", () => {
     cart.length = 0;
+    saveCart();
     alert("Checked successfully");
     renderCart();
   });
+  renderCart();
 });
